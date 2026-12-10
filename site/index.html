@@ -339,64 +339,20 @@ window.addEventListener('scroll',function(){ document.documentElement.classList.
        background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 20px;font-weight:800;font-size:16px;
        box-shadow:0 8px 26px rgba(0,0,0,.28);transition:opacity .12s,transform .12s;max-width:72vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .swh.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-
-  /* ===== v39: tablets (iPad Pro 11: 834 wide portrait, 1194 wide landscape). Phones, even sideways, are not affected. ===== */
-  @media (min-width:700px) and (min-height:560px){
-    .wrap{max-width:1120px}
-    .band{border-radius:0 0 30px 30px;padding-bottom:24px}
-    .idrow,.top{padding-left:30px;padding-right:30px}
-    .top h1{font-size:21px} .top .when{font-size:12.5px}
-    .acctbox{font-size:17px;max-width:40%}
-    .chips{flex-wrap:wrap;overflow:visible;padding:16px 30px 2px;gap:10px}
-    .chip{padding:9px 18px;font-size:14.5px}
-    .hero{padding:20px 30px 0}
-    .hero:has(.heroTop){display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;align-items:stretch}
-    .hero:has(.heroTop) .tot{margin-top:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:6px;padding:16px 18px;border-radius:18px}
-    .hero:has(.heroTop) .tot b{font-size:26px}
-    .hero .fig{font-size:32px}
-    .hd .amt{font-size:26px} .hd .pc{font-size:15px}
-    html[data-theme=b] .hv,html[data-theme=a] .hv,html[data-theme=b] .hd,html[data-theme=a] .hd{min-height:118px;padding:16px 18px}
-    main{padding:4px 30px calc(112px + env(safe-area-inset-bottom))}
-    h2{font-size:18px;margin:26px 4px 10px} h2 small{font-size:13.5px}
-    .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .list>.inact{grid-column:1/-1}
-    .item{padding:15px 17px}
-    .nm .t{font-size:18px} .head .vv .t{font-size:20px}
-    .tools{max-width:620px}
-    .tools select{flex:0 0 230px}
-    .txwrap{display:grid;grid-template-columns:1fr 1fr}
-    .txwrap>.tx:nth-child(2){border-top:0}
-    .txwrap>.tx:nth-child(odd){border-right:1px solid var(--line)}
-    .tx{padding:13px 18px}
-    .card{padding:6px 22px}
-    .card.kv{display:grid;grid-template-columns:1fr 1fr;column-gap:44px}
-    .card.kv>.ml:nth-child(2){border-top:0}
-    .card.kv>.ml.total{grid-column:1/-1}
-    .ovg.ovAll{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0 26px;align-items:start}
-    .ovg.ovAll .card.kv{display:block}
-    .ovg.ovAll .ovr .list{margin-top:14px}
-    .ovg.ovAll .ovr .mini b{font-size:15px}
-    .ovg.ovAll .ovr h2{margin-top:14px}
-    nav{padding:9px 6px calc(9px + env(safe-area-inset-bottom))}
-    nav .in{max-width:780px}
-    nav button{font-size:13px;padding:9px 2px 8px}
-    nav button svg{width:24px;height:24px}
-    .fab{right:max(24px,calc((100vw - 1120px)/2 + 30px));width:60px;height:60px}
-    .sw{margin-top:18px}
-    .scope{max-width:620px}
-  }
-  @media (min-width:700px) and (min-height:560px) and (max-width:999px){
-    .ovg.ovAll{grid-template-columns:minmax(0,1fr)}
-    .ovg.ovAll .ovr h2{margin-top:26px}
-    .ovg.ovAll .card.kv{display:grid}
-  }
-  @media (min-width:1000px) and (min-height:560px){
-    main.t-holdings #list>.list{grid-template-columns:repeat(3,minmax(0,1fr))}
-    .txwrap{grid-template-columns:1fr 1fr 1fr}
-    .txwrap>.tx:nth-child(3){border-top:0}
-    .txwrap>.tx:nth-child(odd){border-right:0}
-    .txwrap>.tx:not(:nth-child(3n)){border-right:1px solid var(--line)}
-  }
+  /* ===== v40: stable touch behaviour ===== */
+  html,body,*{touch-action:manipulation}
+  html{overscroll-behavior-y:contain}
+  @media (pointer:coarse){ select,.srch,.fld input,.fld select{font-size:16px} }
+  .ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 4px);z-index:40;width:38px;height:38px;border-radius:50%;
+       background:var(--card);color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.28);border:1px solid var(--line);
+       display:grid;place-items:center;pointer-events:none;opacity:0;transform:translate(-50%,-70px)}
+  .ptr svg{width:18px;height:18px}
+  .ptr.spin svg{animation:spin .8s linear infinite}
+  .ptr.rdy{color:var(--indigo)}
+  html[data-theme=b] .ptr.rdy{color:#2DD4BF}
+  .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));z-index:41;transform:translate(-50%,12px);opacity:0;pointer-events:none;
+         background:var(--ink);color:var(--paper);font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;max-width:88vw;text-align:center;transition:opacity .18s,transform .18s}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -418,6 +374,8 @@ window.addEventListener('scroll',function(){ document.documentElement.classList.
 <div id="fab"></div>
 <div id="sheet"></div>
 <div class="swh" id="swh" aria-hidden="true"></div>
+<div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></div>
+<div class="toast" id="toast" role="status"></div>
 <div id="boot" hidden data-b="<?= boot ?>"></div>
 
 <script>
@@ -602,7 +560,7 @@ function url_(cb){ var f=forceNext; forceNext=false; return ENDPOINT+'?json=1&k=
 function fail(msg){
   busy=false;
   document.getElementById('refresh').classList.remove('spin');
-  document.getElementById('when').textContent='Not updated';
+  document.getElementById('when').textContent='Not updated'; ptrDone(false);
   if(!D) document.getElementById('main').innerHTML='<div class="center">'+esc(msg)+'</div>';
 }
 function load(force,quiet){
@@ -615,7 +573,7 @@ function load(force,quiet){
   if(typeof fetch==='function'){
     fetch(url_(''),{redirect:'follow',cache:'no-store'})
       .then(function(r){ return r.text() })
-      .then(function(t){ busy=false; if(t===lastRaw&&D&&!D.error){ loadedAt=Date.now(); document.getElementById('refresh').classList.remove('spin'); return; } lastRaw=t; D=JSON.parse(t); done(); })
+      .then(function(t){ busy=false; if(t===lastRaw&&D&&!D.error){ loadedAt=Date.now(); document.getElementById('refresh').classList.remove('spin'); ptrDone(true); return; } lastRaw=t; D=JSON.parse(t); done(); })
       .catch(function(){ busy=false; jsonp(); });
   } else { jsonp(); }
 }
@@ -635,7 +593,7 @@ function done(){ loadedAt=Date.now(); busy=false; document.getElementById('refre
   try{ if(!D.error&&!D.demo&&D.stocks&&KEY) localStorage.setItem('pfd_'+KEY,JSON.stringify(D)); }catch(e){}
   if(!D.error&&(!D.accounts||sel>=D.accounts.length)) sel=-1;
   if(!D.error&&stock>=0&&(!D.stocks||stock>=D.stocks.length)) stock=-1;
-  render(); reval(); }
+  render(); reval(); ptrDone(!D.error); }
 var revalBusy=false;
 function lastCloseMs(){ var H=(D&&D.hol)||{}, now=Date.now();
   for(var k=0;k<10;k++){ var b=new Date(now+19800000-k*86400000), y=b.getUTCFullYear(), mo=b.getUTCMonth(), d=b.getUTCDate(), dw=b.getUTCDay();
@@ -698,6 +656,44 @@ function swEnd(cancel){
 }
 document.addEventListener('touchend',function(){ swEnd(false) },{passive:true});
 document.addEventListener('touchcancel',function(){ swEnd(true) },{passive:true});
+
+/* ---------- pull down to refresh: same refresh as the button ---------- */
+var PTR=null, ptrAsk=false, ptrAt=0, ptrTimer=null, toastT=null;
+function toast(msg){ var t=document.getElementById('toast'); if(!t) return; t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove('on') },2200); }
+function ptrSet(y,rdy,spin,rot,anim){ var e=document.getElementById('ptr'); if(!e) return;
+  e.style.transition=anim&&!RM?'transform .2s ease-out,opacity .2s':'none';
+  e.style.transform='translate(-50%,'+y+'px)'; e.style.opacity=y>-60?'1':'0';
+  e.classList.toggle('rdy',!!rdy); e.classList.toggle('spin',!!spin);
+  var v=e.firstElementChild; if(v) v.style.transform=spin?'':'rotate('+(rot||0)+'deg)'; }
+function ptrHide(){ ptrSet(-70,false,false,0,true); }
+function ptrBusy(){ return document.getElementById('refresh').classList.contains('spin') }
+function ptrDone(ok){
+  if(!ptrAsk) return; ptrAsk=false; clearTimeout(ptrTimer);
+  var wait=Math.max(0,650-(Date.now()-ptrAt));
+  setTimeout(function(){ ptrHide(); toast(ok?'Updated':'Could not refresh. Check your connection.'); },wait); }
+function ptrGo(){
+  if(ptrBusy()||Date.now()-ptrAt<2500){ ptrHide(); return; }
+  ptrAt=Date.now(); ptrAsk=true; ptrSet(18,false,true,0,true);
+  clearTimeout(ptrTimer); ptrTimer=setTimeout(function(){ ptrDone(false) },30000);
+  if(tab==='alerts'&&typeof alertsLoad==='function') alertsLoad(true);
+  load(1); }
+document.addEventListener('touchstart',function(e){
+  PTR=null; if(e.touches.length!==1||window.scrollY>0||typing()||fOpen||swBusy||ptrAsk||!D||D.error) return;
+  var t=e.touches[0]; if(swSkip(e.target)&&!(e.target.closest&&e.target.closest('.chips'))) return;
+  PTR={x:t.clientX,y:t.clientY,lock:0,pull:0};
+},{passive:true});
+document.addEventListener('touchmove',function(e){
+  var s=PTR; if(!s||e.touches.length!==1) return;
+  var t=e.touches[0], dy=t.clientY-s.y, dx=t.clientX-s.x;
+  if(!s.lock){ if(Math.abs(dy)<8&&Math.abs(dx)<8) return; s.lock=(dy>0&&Math.abs(dy)>Math.abs(dx)*1.2&&window.scrollY<=0)?2:1; }
+  if(s.lock!==2){ if(s.pull){ ptrHide(); } PTR=null; return; }
+  s.pull=Math.min(110,dy*0.5);
+  ptrSet(s.pull-44,s.pull>=64,false,s.pull*5,false);
+},{passive:true});
+function ptrEnd(cancel){ var s=PTR; PTR=null; if(!s||s.lock!==2) return; if(!cancel&&s.pull>=64) ptrGo(); else ptrHide(); }
+document.addEventListener('touchend',function(){ ptrEnd(false) },{passive:true});
+document.addEventListener('touchcancel',function(){ ptrEnd(true) },{passive:true});
+
 
 function scope(){
   if(sel<0) return {t:D.totals,label:'All accounts',tx:D.txns,
@@ -787,7 +783,7 @@ function moneyCard(t){
     '<div class="v '+cls(total)+'">'+sgn(total)+(t.cost>0.5?'<span class="pcline">'+retPc(total,t.cost)+'</span>':'')+'</div></div>';
   if(t.xirr!=null) h+='<div class="ml"><div class="k">Return a year</div><div class="v">'+rate(t.xirr)+'</div></div>';
   var banner = extra>0.5 ? '<div class="banner"><div>All capital recovered.<b>Extra profit taken out: '+inr(extra)+'</b></div></div>' : '';
-  return banner+'<div class="card kv">'+h+'</div>';
+  return banner+'<div class="card">'+h+'</div>';
 }
 
 /* ---------- rows ---------- */
@@ -867,7 +863,7 @@ function render(){
     return;
   }
   document.getElementById('when').textContent='Updated '+D.asOf+(D.priceNote?'. '+D.priceNote:'');
-  chipsSave(); document.getElementById('main').className='t-'+(stock>=0?'stock':tab);
+  chipsSave();
   mktBar();
   document.getElementById('rolep').textContent=master()?'Master':(D.role==='demo'?'Demo':'Viewer');
   document.getElementById('namep').textContent=D.viewer||'Portfolio';
@@ -897,13 +893,10 @@ function render(){
 
   if(tab==='overview'){
     if(D.empty) m+='<div class="note">There are no rows in the Ledger tab yet. Paste your table from Excel into the Ledger tab at cell A2, then tap refresh.</div>';
-    var ovAll=sel<0&&D.accounts.length>1;
-    m+=scopeBar()+'<div class="ovg'+(ovAll?' ovAll':'')+'"><div class="ovl">'+moneyCard(t);
+    m+=scopeBar()+moneyCard(t);
     if(master()&&sel<0&&D.warnings&&D.warnings.length) m+='<details class="note"><summary>'+plural(D.warnings.length,'thing')+' to check in the ledger</summary><ul>'+
       D.warnings.slice(0,30).map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul></details>';
-    m+='</div>';
-    if(ovAll) m+='<div class="ovr"><h2>Accounts <small>tap to see holdings</small></h2><div class="list">'+D.accounts.map(accountRow).join('')+'</div></div>';
-    m+='</div>';
+    if(sel<0&&D.accounts.length>1) m+='<h2>Accounts <small>tap to see holdings</small></h2><div class="list">'+D.accounts.map(accountRow).join('')+'</div>';
   } else if(tab==='holdings'){
     var n=sc.lines.filter(function(l){return l.units>0}).length;
     m+=scopeBar()+
@@ -938,20 +931,20 @@ function stockScreen(s){
 
   var m='';
   if(extra>0.5) m+='<div class="banner"><div>All capital recovered from this stock.<b>Extra profit taken out: '+inr(extra)+'</b></div></div>';
-  m+='<div class="card kv">'+
+  m+='<div class="card">'+
     '<div class="ml"><div class="k">Invested</div><div class="v">'+inr(t.bought)+'</div></div>'+
     '<div class="ml"><div class="k">Withdrawn</div><div class="v">'+inr(t.sold)+'</div></div>'+
     '<div class="ml"><div class="k">Net capital still in</div>'+
       '<div class="v '+(capital>0.5?'cap-red':'up')+'">'+(capital>0.5?inr(capital):'Nothing, all back')+'</div></div>'+
     '<div class="ml"><div class="k">Invested value</div><div class="v">'+inr(t.cost)+'</div></div>'+
     '<div class="ml"><div class="k">Value now</div><div class="v">'+inr(t.mv)+'</div></div></div>'+
-    '<div class="card kv">'+
+    '<div class="card">'+
     '<div class="ml"><div class="k">Profit booked</div><div class="v">'+col(t.realised)+'</div></div>'+
     '<div class="ml"><div class="k">Unrealised profit</div><div class="v">'+col(t.unreal)+'</div></div>'+
     '<div class="ml total"><div class="k">Total profit</div>'+
     '<div class="v '+cls(total)+'">'+sgn(total)+(t.bought>0.5?'<span class="pcline">'+retPc(total,t.bought)+'</span>':'')+'</div></div>'+
     (xir!=null?'<div class="ml"><div class="k">Return a year</div><div class="v">'+rate(xir)+'</div></div>':'')+'</div>'+
-    '<div class="card kv"><div class="ml"><div class="k">Units held</div><div class="v">'+un(t.units)+'</div></div>'+
+    '<div class="card"><div class="ml"><div class="k">Units held</div><div class="v">'+un(t.units)+'</div></div>'+
     '<div class="ml"><div class="k">Average buy price</div><div class="v">'+(t.units>0?px(t.cost/t.units):'—')+'</div></div>'+
     (Math.abs(t.day)>0.5?'<div class="ml"><div class="k">Day’s P&L</div><div class="v">'+col(t.day)+'</div></div>':'')+
     (s.code?'<div class="ml"><div class="k">Price source</div><div class="v" style="font-size:14px">'+esc(s.code)+'</div></div>':'')+'</div>';
