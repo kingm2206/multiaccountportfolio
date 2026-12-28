@@ -51,6 +51,13 @@ window.addEventListener('scroll',function(){ document.documentElement.classList.
   html.sc body::before{opacity:1}
   .mkt{flex:1;min-width:0;text-align:center;font-size:11px;font-weight:700;color:var(--on-indigo-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mkt[hidden]{display:block;visibility:hidden}
+  .mkt.live{color:var(--gain-light)!important} .mkt.live::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
+  .mkt.late{color:var(--loss-light)!important}
+  .tk{animation:tk 1s ease-out}
+  @keyframes tk{0%{opacity:.35}100%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.tk{animation:none}}
+  .ltp b{color:var(--ink);font-weight:700}
+  .pmeta{display:flex;justify-content:space-between;gap:12px;margin-top:9px;font-size:12.5px;font-weight:600;color:var(--on-indigo-mute)}
   .idr{display:flex;align-items:center;gap:8px;flex:none}
   .bell{position:relative;width:28px;height:28px;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:inherit}
   .bell svg{width:15px;height:15px}
@@ -549,13 +556,109 @@ function title(s){return s.disp||s.sym||s.name}
 function master(){return !!(D&&D.role==='master')}
 function istNow(){ var o={}; try{ new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(new Date()).forEach(function(x){o[x.type]=x.value}); }catch(e){ return null; }
   return {ymd:o.year+'-'+o.month+'-'+o.day, hm:(Number(o.hour)%24)*60+Number(o.minute), dow:{Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[o.weekday]}; }
-function mktText(){ var n=istNow(); if(!n) return ''; var hol=(D&&D.hol)||{};
-  if(n.dow===6) return 'Market closed · Saturday'; if(n.dow===0) return 'Market closed · Sunday';
-  if(hol[n.ymd]) return 'Market closed · Holiday, '+hol[n.ymd];
-  if(n.hm<555) return 'Market closed · opens 9:15 AM'; if(n.hm>=930) return 'Market closed for today'; return ''; }
+function mktText(){ var n=istNow(); if(!n) return ''; var hol=(D&&D.hol)||{}, P=D&&D.px;
+  var sp=P&&P.st==='open'&&P.d===n.ymd;                      /* a special weekend or holiday session, seen by the server */
+  if(!sp){ if(n.dow===6) return 'Market closed · Saturday'; if(n.dow===0) return 'Market closed · Sunday';
+    if(hol[n.ymd]) return 'Market closed · Holiday, '+hol[n.ymd];
+    if(n.hm<540) return 'Market closed · opens 9:15 AM'; if(n.hm<555) return 'Pre-open · trading at 9:15 AM';
+    if(n.hm>=960) return 'Market closed for today'; if(n.hm>=940) return 'Post-market · closing price'; if(n.hm>=930) return 'Closing auction till 3:40 PM'; }
+  if(P&&P.idle) return 'No trading seen today';
+  return ''; }
 function bellDot(){ var b=document.getElementById('bdot'); if(b) b.hidden=!(ALR&&ALR.items&&ALR.items.some(function(a){return a.up})); }
-function mktBar(){ var el=document.getElementById('mkt'); if(!el) return; var t=D&&!D.error?mktText():''; el.textContent=t; el.hidden=!t; }
-setInterval(function(){ if(!document.hidden) mktBar(); },60000);
+function mktBar(){ var el=document.getElementById('mkt'); if(!el) return; var t=D&&!D.error?mktText():'', c='';
+  if(!t&&D&&!D.error&&D.px){ if(pxFresh()){ t='Live'; c=' live'; } else if(D.px.src==='Google'){ t='Delayed prices'; c=' late'; } else if(pxFails||Date.now()-pxLast<40000){ t='Prices not updating'; c=' late'; } else t='Updating prices'; }
+  if(el.textContent!==t) el.textContent=t; if(el.className!=='mkt'+c) el.className='mkt'+c; el.hidden=!t; whenBar(); }
+
+/* ---------- live prices: a small price-only request while the market is open; figures are worked out here ---------- */
+var pxBusy=false, pxNext=0, pxFails=0, pxOff=0, pxNeed=0, SOFT=false, ORD={};
+function pxNow(){ return Date.now()+pxOff }
+function clock(ms){ var d=new Date(ms+19800000), h=d.getUTCHours(), m=('0'+d.getUTCMinutes()).slice(-2), c=('0'+d.getUTCSeconds()).slice(-2); return (h%12||12)+':'+m+':'+c+(h<12?' AM':' PM') }
+function dayOf(ms){ return new Date(ms+19800000).toISOString().slice(0,10) }
+function session(){ var n=istNow(), hol=(D&&D.hol)||{}, P=D&&D.px; if(!n) return ''; if(P&&P.st==='open'&&P.d===n.ymd&&(n.dow===0||n.dow===6||hol[n.ymd])) return 'open';
+  if(n.dow===0||n.dow===6||hol[n.ymd]) return 'shut'; return n.hm<555?'shut':(n.hm<930?'open':(n.hm<945?'auction':'shut')); }
+/* "Live" only when the prices were fetched in the last minute AND a trade in them is under 2 minutes old */
+function pxFresh(){ var P=D&&D.px; if(!P||P.src!=='Yahoo'||P.st!=='open'||session()!=='open') return false;
+  var m=0; D.stocks.forEach(function(s){ if(s.pt>m) m=s.pt }); var n=pxNow(); return n-P.at<75000&&!P.idle&&(D.stocks.length<30||!m||n-m*1000<180000); }
+function pxClosed(){ var P=D&&D.px; return !!(P&&P.src==='Close') }
+function pxWord(){ return pxClosed()?'Close':(pxFresh()?'LTP':'Last price') }
+function whenText(){ var P=D.px; if(!P||!P.src) return 'Updated '+D.asOf+(D.priceNote?'. '+D.priceNote:'');
+  if(P.src==='Close') return (P.ok?'Closing prices · ':'Closing prices, NSE check pending · ')+dt(P.d);
+  if(P.src!=='Yahoo') return 'Prices up to 20 min late · '+clock(P.at);
+  var t=(dayOf(P.at)===dayOf(pxNow())?'':dt(dayOf(P.at))+', ')+clock(P.at);
+  return pxFresh()?'Updated '+t:'Last prices from '+t; }
+function whenBar(){ var el=document.getElementById('when'); if(!el||!D||D.error||!D.px) return; var t=whenText(); if(el.textContent!==t) el.textContent=t; }
+/* the closing prices on the phone are final for the last session: nothing to ask */
+function pxDone(){ var P=D&&D.px, c=lastCloseMs(); return !!(P&&P.src==='Close'&&P.ok&&c&&P.d>=dayOf(c)) }
+function pxApply(o){
+  var ch=0, T=D.totals, r2=function(x){ return Math.round(x*100)/100 };
+  D.stocks.forEach(function(s,i){
+    var q=o.q&&o.q[s.key]; if(!q||s.status!=='live'||!(q[0]>0)) return;
+    if(q[2]) s.pt=q[2]; else delete s.pt;
+    if(o.old&&o.old.indexOf(s.key)>=0) s.old=1; else delete s.old;
+    if(s.price===q[0]&&s.prev===q[1]) return;
+    s.price=q[0]; s.prev=q[1]; ch++;
+    s.holders.forEach(function(h){
+      var mv=r2(h.units*s.price), day=s.prev>0?r2(h.units*(s.price-s.prev)):0, un_=r2(mv-h.cost), a=D.accounts[h.a];
+      var l=a.lines.filter(function(x){return x.s===i})[0], dm=mv-h.mv, dd=day-h.day, du=un_-h.unreal;
+      [s,a.t,T].forEach(function(t){ if(!t) return; t.mv=r2(t.mv+dm); t.day=r2(t.day+dd); t.unreal=r2(t.unreal+du); });
+      [h,l].forEach(function(t){ if(!t) return; t.mv=mv; t.day=day; t.unreal=un_; });
+    });
+  });
+  D.px={st:o.st,d:o.d,at:o.at,src:o.src,ok:o.ok1,idle:o.idle};
+  return ch; }
+/* full figures may come from the server's 5-minute copy: keep the newer prices already on the phone */
+function setD(o){ var w=D; D=o; try{ var a=w&&w.px, b=o&&o.px; if(!a||!b||!w.stocks||!o.stocks||a.d<b.d||!(a.at>b.at||(a.at===b.at&&a.ok&&!b.ok))) return;
+  var q={}, old=[]; w.stocks.forEach(function(s){ if(s.status==='live'&&s.units>0){ q[s.key]=[s.price,s.prev,s.pt||0]; if(s.old) old.push(s.key); } });
+  pxApply({q:q,old:old,st:a.st,d:a.d,at:a.at,src:a.src,ok1:a.ok,idle:a.idle}); }catch(e){} }
+var pxLast=0, pxKept=0;
+function pxKeep(){ try{ if(D&&D.stocks&&!D.demo&&KEY){ localStorage.setItem('pfd_'+KEY,JSON.stringify(D)); pxKept=Date.now(); } }catch(e){} }
+function pxPoll(){
+  if(pxBusy||!KEY||!D||D.error||D.demo||!D.stocks||typeof fetch!=='function') return;
+  pxBusy=true; var t0=Date.now(), ac=typeof AbortController==='function'?new AbortController():null, lt=ac?setTimeout(function(){ ac.abort() },20000):0;
+  fetch(ENDPOINT+'?action=px&k='+encodeURIComponent(KEY)+'&t='+t0,{redirect:'follow',cache:'no-store',signal:ac?ac.signal:undefined})
+    .then(function(r){ return r.json() })
+    .then(function(o){ clearTimeout(lt); pxBusy=false;
+      if(o&&o.need){ pxNext=Date.now()+(busy?4000:20000); if(!busy&&Date.now()-pxNeed>60000){ pxNeed=Date.now(); load(true,true); } return; }
+      if(!o||!o.ok||o.fail) throw 0;
+      pxFails=0; pxLast=Date.now(); if(o.now) pxOff=o.now-(t0+Date.now())/2;
+      pxNext=o.nx?Date.now()+Math.max(5000,o.nx*1000-(Date.now()-t0)):Date.now()+900000;
+      if(D.px&&D.px.at>o.at&&D.px.d>=o.d) return;
+      var ch=pxApply(o); mktBar(); if(ch||o.src==='Close') soft();
+      if(ch&&(Date.now()-pxKept>60000||o.src==='Close')) pxKeep();
+    })
+    .catch(function(){ clearTimeout(lt); pxBusy=false; pxFails++; pxNext=Date.now()+Math.min(120000,15000*Math.pow(2,pxFails-1)); mktBar(); }); }
+/* one check a second: is a price request due? None while the app is in the background, or once the close is final. */
+function pxTick(){
+  if(document.hidden||!D||D.error||D.demo||!D.px||pxBusy) return;
+  var s=session();
+  if(s==='shut'){ if(pxDone()) return; if(!pxNext) pxNext=Date.now()+1000; else if(pxNext>Date.now()+900000) pxNext=Date.now()+900000; }
+  else if(D.px.src==='Close'&&pxNext>Date.now()+20000) pxNext=0;   /* trading has begun */
+  if(Date.now()>=pxNext) pxPoll(); }
+setInterval(function(){ if(!document.hidden) mktBar(); },20000);
+setInterval(pxTick,1000);
+
+/* ---------- repaint only what changed, so scroll, taps and open sections stay ---------- */
+function put(el,h){ if(!SOFT||!el.firstChild){ el.innerHTML=h; return; } var t=document.createElement(el.tagName); t.innerHTML=h; morph(el,t); }
+function morph(a,b){
+  var x=a.childNodes, y=b.childNodes, i;
+  if(x.length!==y.length){ a.innerHTML=b.innerHTML; return; }
+  for(i=0;i<x.length;i++){ var p=x[i], q=y[i];
+    if(p.nodeType!==q.nodeType||p.nodeName!==q.nodeName){ a.innerHTML=b.innerHTML; return; } }
+  for(i=0;i<x.length;i++){ p=x[i]; q=y[i];
+    if(p.nodeType===3){ if(p.nodeValue!==q.nodeValue){ p.nodeValue=q.nodeValue; if(/\d/.test(q.nodeValue)) tick(a); } continue; }
+    if(p.nodeType!==1||p.isEqualNode(q)) continue;
+    [].slice.call(q.attributes).forEach(function(t){ if(p.getAttribute(t.name)!==t.value) p.setAttribute(t.name,t.value) });
+    [].slice.call(p.attributes).forEach(function(t){ if(!q.hasAttribute(t.name)&&!(t.name==='open'&&p.nodeName==='DETAILS')) p.removeAttribute(t.name) });
+    morph(p,q); } }
+function tick(e){ if(RM) return; e.classList.remove('tk'); void e.offsetWidth; e.classList.add('tk'); setTimeout(function(){ e.classList.remove('tk'); if(!e.className) e.removeAttribute('class'); },1050); }
+var softLate=false;
+function soft(){
+  if(!D||D.error) return;
+  if(SWP||PTR||swBusy||fOpen){ softLate=true; return; }        /* never under a finger */
+  softLate=false; if(tab==='ipo'&&stock<0){ if(!ipoBusy&&Date.now()-ipoAt>90000) ipoLoad(); return; }
+  if((tab==='broker'||tab==='alerts')&&stock<0) return;
+  ipoStale=true; SOFT=true; try{ render() } finally { SOFT=false } }
+setInterval(function(){ if(softLate) soft() },700);
 
 function tag(s){if(s.inactive)return '<span class="tag">Inactive, at cost</span>';return s.status==='none'?'<span class="tag">No live price</span>':(s.status==='manual'?'<span class="tag">Manual price</span>':'')}
 function accName(i){var a=D.accounts[i];return a.label||a.name}
@@ -585,7 +688,7 @@ function load(force,quiet){
     var ac=typeof AbortController==='function'?new AbortController():null, lt=ac?setTimeout(function(){ ac.abort() },45000):0;
     fetch(url_(''),{redirect:'follow',cache:'no-store',signal:ac?ac.signal:undefined})
       .then(function(r){ return r.text() })
-      .then(function(t){ clearTimeout(lt); busy=false; if(t===lastRaw&&D&&!D.error){ loadedAt=Date.now(); document.getElementById('refresh').classList.remove('spin'); ptrDone(true); return; } lastRaw=t; D=JSON.parse(t); done(); })
+      .then(function(t){ clearTimeout(lt); busy=false; if(t===lastRaw&&D&&!D.error){ loadedAt=Date.now(); document.getElementById('refresh').classList.remove('spin'); ptrDone(true); return; } lastRaw=t; setD(JSON.parse(t)); done(); })
       .catch(function(){ clearTimeout(lt); busy=false; jsonp(); });
   } else { jsonp(); }
 }
@@ -595,7 +698,7 @@ function jsonp(){
   document.getElementById('refresh').classList.add('spin');
   var cb='pf'+Date.now(), s=document.createElement('script'), timer;
   function clean(){ try{ if(s.parentNode) s.parentNode.removeChild(s); delete window[cb]; }catch(e){} clearTimeout(timer) }
-  window[cb]=function(o){ busy=false; D=o; clean(); done(); };
+  window[cb]=function(o){ busy=false; setD(o); clean(); done(); };
   s.src=url_(cb);
   s.onerror=function(){ clean(); fail('Could not reach your portfolio. Check your connection and tap the refresh button.') };
   timer=setTimeout(function(){ if(window[cb]){ clean(); fail('Your portfolio took too long to answer. Tap the refresh button to try again.') } },60000);
@@ -613,9 +716,10 @@ function lastCloseMs(){ var H=(D&&D.hol)||{}, now=Date.now();
     if(dw===0||dw===6||H[ymd]) continue;
     var c=Date.UTC(y,mo,d,15,30)-19800000; if(c<=now) return c; }
   return 0; }
-function reval(){ if(D&&D.gen&&!D.demo&&!revalBusy&&Date.now()-D.gen>75000){
+function reval(){ if(D&&D.px){ pxNext=pxNext||1; return; }                /* prices come by pxPoll, the heavy reload is not needed */
+  if(D&&D.gen&&!D.demo&&!revalBusy&&Date.now()-D.gen>75000){
   if(mktText()&&D.gen>=lastCloseMs()+600000) return; revalBusy=true; setTimeout(function(){ revalBusy=false; load(true,true) },400); } }
-document.addEventListener('visibilitychange',function(){ if(!document.hidden&&Date.now()-loadedAt>30000) load(); });
+document.addEventListener('visibilitychange',function(){ if(document.hidden){ if(D&&D.px&&pxLast>pxKept) pxKeep(); return; } mktBar(); if(D&&D.px&&session()!=='shut') pxNext=0; if(Date.now()-loadedAt>(D&&D.px?120000:30000)) load(); });
 
 /* ---------- swipe left or right to change account (All accounts, then each account in order). Tabs stay tap-only. ---------- */
 var SWP=null, swBusy=false, RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
@@ -761,7 +865,9 @@ function sortLines(arr){
     day_desc:function(a,b){return b.day-a.day},
     day_asc:function(a,b){return a.day-b.day}
   }[sortKey]||function(a,b){return b.day-a.day};
-  var out=arr.slice().sort(f);
+  var id=[tab,sel,sortKey,q].join('|'), out;
+  if(SOFT&&ORD.id===id){ var at=ORD.at; out=arr.slice().sort(function(a,b){ return at[a.s]-at[b.s] }); }
+  else { out=arr.slice().sort(f); ORD={id:id,at:{}}; out.forEach(function(l,i){ ORD.at[l.s]=i }); }
   return out.filter(function(l){return !D.stocks[l.s].inactive}).concat(out.filter(function(l){return D.stocks[l.s].inactive}));
 }
 function tools(ph){
@@ -804,13 +910,13 @@ function dayPc(l,s){ var prev=l.mv-l.day; return prev>0?' ('+(l.day<-0.5?'−':'
 function holdingRow(l){
   var s=D.stocks[l.s], live=s.status!=='none';
   var head='<div class="head"><div class="nm"><div class="t">'+esc(title(s))+tag(s)+'</div>'+
-    (detail?'':'<div class="s">'+un(l.units)+' × '+px(l.avg)+'</div>')+'</div>'+
+    (detail?'':'<div class="s">'+un(l.units)+' × '+px(l.avg)+'</div>'+(live?'<div class="s ltp">'+(s.old?'Last price':pxWord())+' <b>'+px(s.price)+'</b></div>':''))+'</div>'+
     '<div class="vv"><div class="t">'+inr(l.mv)+'<span class="'+cls(l.unreal)+'" style="font-size:13.5px;font-weight:700">'+gainPc(l)+'</span></div>'+
     (detail?'':'<div class="s '+cls(l.day)+'" style="font-weight:700">'+(live?sgn(l.day)+dayPc(l,s):'—')+'</div>')+
     '</div></div>';
   if(!detail) return '<button class="item" onclick="openStock('+l.s+')">'+head+'</button>';
   return '<button class="item" onclick="openStock('+l.s+')">'+head+
-    '<div class="drow"><span>Avg cost '+px(l.avg)+'</span><b>'+(live?'Price '+px(s.price):'No live price')+'</b></div>'+
+    '<div class="drow"><span>Avg cost '+px(l.avg)+'</span><b>'+(live?(s.old?'Last price':pxWord())+' '+px(s.price):'No live price')+'</b></div>'+
     '<div class="drow"><span>Units '+un(l.units)+'</span><b class="'+cls(l.day)+'">'+(live?'Today '+sgn(l.day)+dayPc(l,s):'—')+'</b></div>'+
     '<div class="drow dsep"><span>Invested '+inr(l.cost)+'</span><b class="'+cls(l.unreal)+'">Unrealised '+sgn(l.unreal)+'</b></div>'+
     '</button>';
@@ -874,14 +980,14 @@ function render(){
       (D.fix?'<div style="color:var(--mute);margin-top:8px;line-height:1.5">'+esc(D.fix)+'</div>':'')+'</div>';
     return;
   }
-  document.getElementById('when').textContent='Updated '+D.asOf+(D.priceNote?'. '+D.priceNote:'');
+  document.getElementById('when').textContent=whenText();
   chipsSave();
   mktBar();
   document.getElementById('rolep').textContent=master()?'Master':(D.role==='demo'?'Demo':'Viewer');
   document.getElementById('namep').textContent=D.viewer||'Portfolio';
   document.getElementById('acctbox').textContent = sel<0 ? '' : accName(sel);
   document.getElementById('nav').className=tabList().length>6?'in many':'in';
-  document.getElementById('nav').innerHTML=tabList().map(function(t){
+  if(!SOFT) document.getElementById('nav').innerHTML=tabList().map(function(t){
     return '<button class="'+(tab===t[0]&&stock<0?'on':'')+'" onclick="setTab(\''+t[0]+'\')">'+ICON[t[0]]+t[1]+'</button>'}).join('');
   if(stock>=0){ stockScreen(D.stocks[stock]); return; }
   if(tab==='broker'&&master()){ brokerScreen(); return; }
@@ -892,7 +998,7 @@ function render(){
     D.accounts.map(function(a,i){return '<button class="chip'+(sel===i?' on':'')+'" onclick="pick('+i+')">'+esc(accName(i))+'</button>'}).join('')+'</div>' : '';
   var prev=t.mv-t.day, dc=(t.day>0.5?'g':(t.day<-0.5?'l':''));
   var total=t.realised+t.unreal;
-  document.getElementById('band').innerHTML=chips+
+  var bh=chips+
     '<div class="hero"><div class="heroTop">'+
       '<div class="hv"><div class="cap">Value of shares held'+(sel<0?'':' · '+esc(sc.label))+'</div>'+
       '<div class="fig">'+(D.role==='demo'&&sel<0?'₹ ••••••':inr(t.mv))+'</div></div>'+
@@ -901,6 +1007,7 @@ function render(){
       (prev>0?'<div class="pc '+dc+'">'+(t.day<-0.5?'−':'+')+pc(t.day,prev)+'</div>':'')+'</div>'+
     '</div>'+
     '<div class="tot"><span>Total profit so far</span><b style="color:'+(total>=0?'var(--gain-light)':'var(--loss-light)')+'">'+sgn(total)+'</b></div></div>';
+  put(document.getElementById('band'),bh);
   chipsRestore();
 
   if(tab==='overview'){
@@ -922,8 +1029,8 @@ function render(){
        '<div class="tools">'+acctSelect()+'<input class="srch" type="search" placeholder="Find a stock" value="'+esc(q)+'" oninput="search(this.value)"></div>'+
        '<div id="list">'+txList(sc.tx,sel<0)+'</div>';
   }
-  document.getElementById('main').innerHTML=m;
-  document.getElementById('fab').innerHTML = master()
+  put(document.getElementById('main'),m);
+  if(!SOFT) document.getElementById('fab').innerHTML = master()
     ? '<button class="fab" onclick="openAdd()" aria-label="Add a transaction">+</button>' : '';
 }
 function stockScreen(s){
@@ -933,13 +1040,15 @@ function stockScreen(s){
   holders.forEach(function(x){for(var k in t) t[k]+=x[k]||0});
   var total=t.realised+t.unreal, capital=capIn(t), extra=extraOut(t);
   var xir = sel<0 ? s.xirr : (holders[0]?holders[0].xirr:null);
-  document.getElementById('band').innerHTML='<button class="back" onclick="closeStock()">‹ Back'+(sel<0?'':' to '+esc(accName(sel)))+'</button>'+
+  var bh='<button class="back" onclick="closeStock()">‹ Back'+(sel<0?'':' to '+esc(accName(sel)))+'</button>'+
     '<div class="hero"><div class="cap">'+esc(s.sym||s.key)+(s.industry?' · '+esc(s.industry):'')+'</div>'+
     '<div class="fig" style="font-size:26px">'+esc(title(s))+'</div>'+
     (s.status==='none'?'<div class="tot"><span>No live price yet. Counted at cost.</span></div>':
-      '<div class="today"><div class="lab">Price</div><div><div class="amt" style="font-size:21px">'+px(s.price)+'</div>'+
-      (s.prev>0?'<div class="pc '+(s.price>=s.prev?'g':'l')+'">'+(s.price>=s.prev?'▲ +':'▼ −')+px(Math.abs(s.price-s.prev)).slice(1)+' today</div>':'')+'</div></div>')+
+      '<div class="today"><div class="lab">'+(s.status==='manual'?'Manual price':(s.old?'Last price':pxWord()))+(pxClosed()&&s.status==='live'?'<br>'+dt(D.px.d):'')+'</div><div><div class="amt" style="font-size:21px">'+px(s.price)+'</div>'+
+      (s.prev>0?'<div class="pc '+(s.price>s.prev?'g':(s.price<s.prev?'l':''))+'">'+(s.price>s.prev?'▲ +':(s.price<s.prev?'▼ −':''))+px(Math.abs(s.price-s.prev))+' ('+(s.price>s.prev?'+':(s.price<s.prev?'−':''))+(Math.abs(s.price-s.prev)/s.prev*100).toFixed(2)+'%)</div>':'')+'</div></div>'+
+      (s.status==='live'?'<div class="pmeta"><span>'+(s.prev>0?'Previous close '+px(s.prev):'')+'</span><span>'+(pxClosed()?(D.px.ok?'Official close':'NSE check pending'):(s.pt?'Last trade '+(dayOf(s.pt*1000)===dayOf(pxNow())?clock(s.pt*1000):dt(dayOf(s.pt*1000))):''))+'</span></div>':''))+
     '<div class="tot"><span>Total profit from this stock</span><b style="color:'+(total>=0?'var(--gain-light)':'var(--loss-light)')+'">'+sgn(total)+'</b></div></div>';
+  put(document.getElementById('band'),bh);
 
   var m='';
   if(extra>0.5) m+='<div class="banner"><div>All capital recovered from this stock.<b>Extra profit taken out: '+inr(extra)+'</b></div></div>';
@@ -970,7 +1079,7 @@ function stockScreen(s){
       '<div><span>Withdrawn</span><b>'+inr(x.sold)+'</b></div>'+
       '<div><span>'+(xe>0.5?'Taken out extra':'Capital still in')+'</span><b class="'+(xe>0.5?'up':(xc>0.5?'cap-red':''))+'">'+(xe>0.5?inr(xe):(xc>0.5?inr(xc):'₹0'))+'</b></div></div></div>'}).join('')+'</div>';
   m+='<h2>Transactions <small>'+tx.length+'</small></h2>'+txList(tx,sel<0);
-  document.getElementById('main').innerHTML=m;
+  put(document.getElementById('main'),m);
 }
 /* ---------- add a transaction (master only) ---------- */
 var FORM=null, fOpen=false, fStep=1, fErr='', fOk='', fBusy=false, fDup=false;
