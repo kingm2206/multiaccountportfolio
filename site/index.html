@@ -54,7 +54,7 @@ window.addEventListener('scroll',function(){ document.documentElement.classList.
   .mkt.live{color:var(--gain-light)!important} .mkt.live::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
   .mkt.late{color:var(--loss-light)!important}
   .tk{animation:tk 1s ease-out}
-  @keyframes tk{0%{opacity:.35}100%{opacity:1}}
+  @keyframes tk{0%{opacity:.5}100%{opacity:1}}
   @media (prefers-reduced-motion:reduce){.tk{animation:none}}
   .ltp b{color:var(--ink);font-weight:700}
   .pmeta{display:flex;justify-content:space-between;gap:12px;margin-top:9px;font-size:12.5px;font-weight:600;color:var(--on-indigo-mute)}
@@ -577,7 +577,7 @@ function dayOf(ms){ return new Date(ms+19800000).toISOString().slice(0,10) }
 function session(){ var n=istNow(), hol=(D&&D.hol)||{}, P=D&&D.px; if(!n) return ''; if(P&&P.st==='open'&&P.d===n.ymd&&(n.dow===0||n.dow===6||hol[n.ymd])) return 'open';
   if(n.dow===0||n.dow===6||hol[n.ymd]) return 'shut'; return n.hm<555?'shut':(n.hm<930?'open':(n.hm<945?'auction':'shut')); }
 /* "Live" only when the prices were fetched in the last minute AND a trade in them is under 2 minutes old */
-function pxFresh(){ var P=D&&D.px; if(!P||P.src!=='Yahoo'||P.st!=='open'||session()!=='open') return false;
+function pxFresh(){ var P=D&&D.px; if(!pxLast||!P||P.src!=='Yahoo'||P.st!=='open'||session()!=='open') return false;
   var m=0; D.stocks.forEach(function(s){ if(s.pt>m) m=s.pt }); var n=pxNow(); return n-P.at<75000&&!P.idle&&(D.stocks.length<30||!m||n-m*1000<180000); }
 function pxClosed(){ var P=D&&D.px; return !!(P&&P.src==='Close') }
 function pxWord(){ return pxClosed()?'Close':(pxFresh()?'LTP':'Last price') }
