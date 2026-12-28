@@ -1266,8 +1266,8 @@ var ipoForce=false, ipoAt=0, IPO=null, ipoBusy=false, ipoErr='', ipoStale=true, 
 ICON.ipo='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 6v12" stroke-dasharray="2 2"/></svg>';
 ICON.alerts='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
 var _doneIpo=done; done=function(){ ipoStale=true; _doneIpo(); if(master()&&!D.demo&&!ipoBusy&&Date.now()-ipoAt>45000) setTimeout(function(){ if(!ipoBusy&&tab!=='ipo'){ ipoStale=false; ipoLoad(); } },1200);
-  if(master()&&!D.demo&&!BP) setTimeout(function(){ if(!bpBusy&&!BP) brokerLoad(true) },7000);
-  if(master()&&!D.demo&&!formAt) setTimeout(function(){ if(!formAt&&!formBusy&&!document.hidden) formLoad(); },2500);
+  if(master()&&!D.demo&&!BP) setTimeout(function(){ if(!bpBusy&&!BP&&Date.now()-bpLastPoll>20000) brokerLoad(true) },7000);
+  if(master()&&!D.demo&&!formAt) setTimeout(function(){ if(!formAt&&!formBusy) formLoad(); },2500);
   if(!D.demo&&!ALR&&!alrBusy) setTimeout(function(){ if(!alrBusy&&!ALR&&tab!=='alerts'){ alrStale=false; alertsLoad(); } },4000); };
 var IPOSORT=[['value','Value now, high to low'],['profit','Profit, high to low'],['pct','Profit %, high to low'],['loss','Profit, low to high'],['name','Name, A to Z']];
 function ipoLoad(){
