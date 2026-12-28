@@ -151,6 +151,7 @@ window.addEventListener('scroll',function(){ document.documentElement.classList.
         box-shadow:0 1px 0 var(--line)}
   .sugr .mt{font-weight:800;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sugr .ms{font-size:12px;color:var(--mute);font-weight:600;margin-top:2px}
+  .sugr .own{color:var(--gain)}
   .sw{display:flex;align-items:center;gap:10px;margin:14px 4px 0;font-size:13.5px;font-weight:700;color:var(--mute)}
   .sw button{margin-left:auto;width:50px;height:29px;border-radius:999px;background:var(--line);position:relative;flex:none}
   .sw button.on{background:var(--indigo)}
@@ -164,8 +165,8 @@ window.addEventListener('scroll',function(){ document.documentElement.classList.
   .fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:11;width:56px;height:56px;
        border-radius:50%;background:var(--indigo);color:#fff;display:grid;place-items:center;
        box-shadow:0 6px 18px rgba(26,36,104,.4);font-size:31px;font-weight:300;line-height:1;padding-bottom:3px}
-  .sheet{position:fixed;inset:0;z-index:20;background:var(--paper);overflow-y:auto;
-         padding:calc(16px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
+  .sheet{position:fixed;inset:0;z-index:20;background:var(--paper);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+         padding:calc(16px + env(safe-area-inset-top)) max(16px,calc((100% - 588px)/2)) calc(30px + env(safe-area-inset-bottom))}
   .sheet .hd2{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .sheet h3{font-size:21px;font-weight:800;margin:0}
   .sheet .cls{font-size:15px;font-weight:800;color:var(--mute);padding:6px}
@@ -173,10 +174,18 @@ window.addEventListener('scroll',function(){ document.documentElement.classList.
   .seg button{flex:1;padding:13px;border-radius:14px;background:var(--card);font-weight:800;text-align:center;
               box-shadow:0 1px 0 var(--line);font-size:15px}
   .seg button.on{background:var(--indigo);color:#fff;box-shadow:none}
-  .fld{margin-top:14px}
+  .fld{margin-top:14px;min-width:0}
+  .fld2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
   .fld label{display:block;font-size:12.5px;font-weight:700;color:var(--mute);margin-bottom:6px}
   .fld input,.fld select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;
-                         padding:13px 12px;font-size:16px;font-weight:600;color:var(--ink)}
+                         padding:13px 12px;font-size:16px;font-weight:600;color:var(--ink);
+                         display:block;min-width:0;max-width:100%;height:52px;font-family:inherit}
+  /* iPhone draws a date box with its own sizing and adds padding and border on top of 100%.
+     The box is therefore drawn by .datebox, and the input inside has nothing to add. */
+  .datebox{border:1px solid var(--line);background:var(--card);border-radius:12px;height:52px;padding:0 12px;display:flex;align-items:center;overflow:hidden}
+  .datebox:focus-within{outline:2px solid #F5A524;outline-offset:2px}
+  .fld .datebox input{-webkit-appearance:none;appearance:none;flex:1 1 0;width:100%;height:auto;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;outline:0;text-align:left}
+  .datebox input::-webkit-date-and-time-value{text-align:left;margin:0}
   .hint{font-size:12.5px;color:var(--mute);font-weight:600;margin-top:6px}
   .amt2{margin-top:16px;background:var(--card);border-radius:14px;padding:13px 15px;display:flex;
         justify-content:space-between;align-items:center;box-shadow:0 1px 0 var(--line);font-weight:700}
@@ -188,6 +197,7 @@ window.addEventListener('scroll',function(){ document.documentElement.classList.
   .err{background:var(--loss-bg);color:var(--loss);border-radius:12px;padding:12px 14px;margin-top:14px;font-weight:700;font-size:14px}
   .okmsg{background:var(--gain-bg);color:var(--gain);border-radius:12px;padding:12px 14px;margin-top:14px;font-weight:700;font-size:14px}
   .sumbox{background:var(--card);border-radius:16px;padding:4px 16px;margin-top:16px;box-shadow:0 1px 0 var(--line)}
+  .sumbox .ml{gap:14px} .sumbox .ml .k{flex:none} .sumbox .ml .v{min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:right}
   .mrow{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);
         border-radius:14px;padding:11px 14px;margin-top:8px;box-shadow:0 1px 0 var(--line)}
   .mrow .mt{min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -278,7 +288,8 @@ window.addEventListener('scroll',function(){ document.documentElement.classList.
   html[data-theme=b] h2,html[data-theme=a] h2{font-size:15px;font-weight:800}
   html[data-theme=b] nav{background:#0A101D;border-top:1px solid #1E2B45}
   html[data-theme=b] nav button.on::before{display:none}
-  html[data-theme=b] select,html[data-theme=b] .srch,html[data-theme=b] .fld input,html[data-theme=b] .fld select{background:#15203A;border-color:#22304D;color:#E8EEF9}
+  html[data-theme=b] select,html[data-theme=b] .srch,html[data-theme=b] .fld input,html[data-theme=b] .fld select,html[data-theme=b] .datebox{background:#15203A;border-color:#22304D;color:#E8EEF9}
+  html[data-theme=b] .fld .datebox input{background:transparent;color-scheme:dark}
   html[data-theme=b] .sheet{background:#0B1220}
 
   .lbtn{flex:none;padding:10px 16px;border-radius:12px;background:var(--indigo);color:#fff;font-weight:800;font-size:14.5px;text-decoration:none;display:inline-block}
@@ -571,10 +582,11 @@ function load(force,quiet){
   busy=true;
   document.getElementById('refresh').classList.add('spin');
   if(typeof fetch==='function'){
-    fetch(url_(''),{redirect:'follow',cache:'no-store'})
+    var ac=typeof AbortController==='function'?new AbortController():null, lt=ac?setTimeout(function(){ ac.abort() },45000):0;
+    fetch(url_(''),{redirect:'follow',cache:'no-store',signal:ac?ac.signal:undefined})
       .then(function(r){ return r.text() })
-      .then(function(t){ busy=false; if(t===lastRaw&&D&&!D.error){ loadedAt=Date.now(); document.getElementById('refresh').classList.remove('spin'); ptrDone(true); return; } lastRaw=t; D=JSON.parse(t); done(); })
-      .catch(function(){ busy=false; jsonp(); });
+      .then(function(t){ clearTimeout(lt); busy=false; if(t===lastRaw&&D&&!D.error){ loadedAt=Date.now(); document.getElementById('refresh').classList.remove('spin'); ptrDone(true); return; } lastRaw=t; D=JSON.parse(t); done(); })
+      .catch(function(){ clearTimeout(lt); busy=false; jsonp(); });
   } else { jsonp(); }
 }
 function jsonp(){
@@ -840,7 +852,7 @@ function profitList(){
   return '<div class="list">'+all.slice(0,limit).map(profitRow).join('')+'</div>'+tail(all.length,limit);
 }
 function txList(tx,showAcc){
-  if(q) tx=tx.filter(function(r){var s=D.stocks[r[1]];return (title(s)+' '+s.name+' '+accName(r[5])).toLowerCase().indexOf(q)>=0});
+  if(q) tx=tx.filter(function(r){var s=D.stocks[r[1]];return (title(s)+' '+s.sym+' '+s.name+' '+accName(r[5])).toLowerCase().indexOf(q)>=0});
   if(!tx.length) return '<div class="empty">No transactions to show.</div>';
   var h='<div class="txwrap">';
   tx.slice(0,limit).forEach(function(r){
@@ -966,14 +978,23 @@ var fv={side:'Buy',account:'',stock:'',ticker:'',code:'',qty:'',price:'',date:''
 var SUG=[], sugBusy=false, sugTimer=null, sugQ='';
 
 function qs_(o){ return Object.keys(o).map(function(k){ return k+'='+encodeURIComponent(o[k]) }).join('&') }
-function api(params, cb){
-  var done=false;
+/* A read may be tried again another way. A save or a removal is sent ONCE: if the answer is lost, the sheet may already have it. */
+var WRITES={add:1,del:1};
+function api(params, cb, ctl){
+  var done=false, write=!!WRITES[params.action], tm=null;
+  function end(o){ if(done) return; done=true; clearTimeout(tm); cb(o); }
+  function lost(){ if(done) return;
+    if(write) return end({ok:false,unsure:true,error:'No answer came back, so this may or may not have gone through. Check the list below before trying again.'});
+    done=true; clearTimeout(tm); if(ctl&&ctl.off) return; apiJsonp(params,cb); }
   params.k=KEY; params.t=Date.now();
   if(typeof fetch==='function'){
-    fetch(ENDPOINT+'?'+qs_(params),{redirect:'follow',cache:'no-store'})
+    var ac=typeof AbortController==='function'?new AbortController():null;
+    if(ctl) ctl.stop=function(){ ctl.off=true; done=true; clearTimeout(tm); try{ if(ac) ac.abort(); }catch(e){} };
+    tm=setTimeout(function(){ lost(); try{ if(ac) ac.abort(); }catch(e){} },write?60000:30000);
+    fetch(ENDPOINT+'?'+qs_(params),{redirect:'follow',cache:'no-store',signal:ac?ac.signal:undefined})
       .then(function(r){ return r.text() })
-      .then(function(x){ if(done)return; done=true; cb(JSON.parse(x)); })
-      .catch(function(){ if(done)return; done=true; apiJsonp(params,cb); });
+      .then(function(x){ var o=JSON.parse(x); end(o); })
+      .catch(function(){ lost(); });
   } else apiJsonp(params,cb);
 }
 function apiJsonp(params, cb){
@@ -986,37 +1007,110 @@ function apiJsonp(params, cb){
   document.head.appendChild(sc);
 }
 function today_(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2) }
-function openAdd(){
-  fOpen=true; fStep=1; fErr=''; fOk=''; fDup=false; fBusy=false;
-  fv={side:'Buy',account:'',stock:'',ticker:'',code:'',qty:'',price:'',date:today_(),purpose:'Regular'};
-  SUG=[]; sugBusy=false; sugQ='';
-  paintSheet();
-  if(!FORM) api({action:'form'},function(o){ FORM=o; if(!o.ok){fErr=o.error||'Could not load the form.'} paintSheet(); });
+var formAt=0, formBusy=false, formGen=0, fWait=null, fSureId='';
+function formFresh(){ return !!(FORM&&FORM.ok&&formAt&&Date.now()-formAt<120000&&formGen===((D&&D.gen)||0)) }
+function formLoad(cb){
+  if(cb) fWait=cb;
+  if(formBusy) return; formBusy=true;
+  var g=(D&&D.gen)||0;
+  api({action:'form'},function(o){
+    formBusy=false; var w=fWait; fWait=null;
+    if(o&&o.ok){ FORM=o; formAt=Date.now(); formGen=g; try{ localStorage.setItem('form_'+KEY,JSON.stringify(o)); }catch(e){} secLoad(o.secv); }
+    else if(!FORM) FORM=o||{ok:false,error:'Could not load the form.'};
+    if(w) return w(!!(o&&o.ok));
+    if(fOpen&&fStep===1&&!fBusy) formTouch();
+  });
 }
-function closeAdd(){ fOpen=false; document.getElementById('sheet').innerHTML=''; }
-function fset(k,v){ fv[k]=v; if(k==='account'||k==='side'){ fv.stock=''; fv.ticker=''; fv.code=''; SUG=[]; } fErr=''; fDup=false; paintSheet(); }
-function stockInput(v){
-  fv.stock=v; fv.ticker=''; fv.code='';
-  clearTimeout(sugTimer);
-  var q=v.trim();
-  if(q.length<2){ SUG=[]; sugBusy=false; sugQ=''; return paintSug(); }
+/* New holdings arrived while the form is open: redraw, unless someone is typing or a list is open. */
+function formTouch(){ var a=document.activeElement, el=document.getElementById('sheet');
+  if(a&&el.contains(a)&&/^(INPUT|SELECT)$/.test(a.tagName)){ a.addEventListener('blur',function(){ setTimeout(function(){ if(fOpen&&fStep===1&&!fBusy) formTouch(); },250) },{once:true}); return; }
+  paintSheet(); }
+function openAdd(){
+  fOpen=true; fStep=1; fErr=''; fOk=''; fDup=false; fBusy=false; fSureId='';
+  fv={side:'Buy',account:'',stock:'',ticker:'',code:'',qty:'',price:'',date:today_(),purpose:'Regular',typed:false};
+  sugStop(); SUG=[]; sugQ='';
+  if(!FORM||!FORM.ok){ FORM=null; try{ var c=localStorage.getItem('form_'+KEY); if(c) FORM=JSON.parse(c); }catch(e){ FORM=null; } }
+  secRead();
+  paintSheet(true);
+  if(!formFresh()) formLoad(); else secLoad(FORM.secv);
+}
+function closeAdd(){ fOpen=false; sugStop(); document.getElementById('sheet').innerHTML=''; }
+function fset(k,v){ fv[k]=v;
+  if(k==='side'||(k==='account'&&fv.side==='Sell')){ fv.stock=''; fv.ticker=''; fv.code=''; fv.typed=false; sugStop(); SUG=[]; }
+  fErr=''; fOk=''; fDup=false; paintSheet(); }
+
+/* ---------- company search: done on the phone, no request per letter ----------
+   The list (NSE, SME, BSE-only) comes from the Security List tab and is downloaded only when the sheet has a newer one.
+   The older online search is used only when the list is missing or knows nothing. */
+var SEC=null, secV='', secBusy=false;
+function secParse(txt){
+  return String(txt||'').split('\n').map(function(l){ var c=l.split('\t'), o={s:c[0],n:c[1]||c[0],t:c[2]||'',b:c[3]||'',i:c[4]||'',a:c[5]||''}; secIdx(o); return o; }).filter(function(o){ return o.s&&!/INAV$/.test(o.s)&&!/\bI?NAV$/i.test(o.n) }); }
+function secWords(x){ return String(x).toUpperCase().replace(/&/g,' ').replace(/['.]/g,'').replace(/[^A-Z0-9]+/g,' ').trim().split(' ').filter(function(w){ return w&&w!=='AND'&&w!=='THE' }); }
+function secIdx(o){ var w=secWords(o.n); o.k=o.s.replace(/[^A-Z0-9]/gi,'').toUpperCase(); o.w=w.concat(o.a?secWords(o.a):[]);
+  o.x=w.map(function(y){ return y.charAt(0) }).join(''); o.f=w.join(''); }
+function secRead(){ if(SEC) return; try{ var t=localStorage.getItem('secs_'+KEY); if(t){ var p=t.indexOf('\n'); secV=t.slice(0,p); SEC=secParse(t.slice(p+1)); } }catch(e){ SEC=null; secV=''; } }
+function secLoad(v){
+  if(!v||secBusy) return; secRead(); if(SEC&&SEC.length&&secV===v) return;
+  secBusy=true;
+  api({action:'secs'},function(o){ secBusy=false; if(!o||!o.ok||!o.rows) return;
+    SEC=secParse(o.rows); secV=o.v||v; try{ localStorage.setItem('secs_'+KEY,secV+'\n'+o.rows); }catch(e){}
+    if(fOpen&&fStep===1&&fv.side==='Buy'&&!fv.ticker&&fv.stock.trim().length>1) sugRun(); });
+}
+function secCode(r){ return r.t==='B'?'BOM:'+r.s:'NSE:'+r.s+(/^S[MTZ]$/.test(r.t)?'-'+r.t:'') }
+var OWN=null, ownOf=null;
+function ownList(){ if(OWN&&ownOf===FORM) return OWN; ownOf=FORM;
+  OWN=((FORM&&FORM.stocks)||[]).map(function(x){ var o={s:String(x.sym||''),n:x.name||x.disp||x.sym,t:'',b:'',i:'',a:x.disp||'',key:x.key}; secIdx(o); return o; }); return OWN; }
+function secScore(r,u,c,w){
+  if(r.k===c||(r.i&&r.i===u)||(r.b&&r.b===u)) return 100;
+  if(r.f===c) return 95;
+  if(r.k.indexOf(c)===0) return 80;
+  if(w.length&&w.every(function(x){ return r.w.some(function(y){ return y.indexOf(x)===0 }) })) return r.w[0].indexOf(w[0])===0?70:50;
+  if(c.length>2&&r.x.indexOf(c)===0) return 45;
+  if(c.length>3&&(r.f.indexOf(c)>=0||r.k.indexOf(c)>=0)) return 30;
+  return 0; }
+function secFind(q){
+  var u=q.toUpperCase().trim(), c=u.replace(/[^A-Z0-9]/g,''), w=secWords(u), out=[], seen={};
+  while(w.length>1&&/^(L|LT|LTD|LIMITED)$/.test(w[w.length-1])) w.pop();
+  if(c.length<2) return [];
+  var now={}, all={}; Object.keys((FORM&&FORM.holdings)||{}).forEach(function(a){ FORM.holdings[a].forEach(function(h){ now[h.key]=1 }) });
+  ownList().forEach(function(r){ all[r.key]=1; var p=secScore(r,u,c,w); if(!p) return; seen[r.key]=1;
+    out.push({p:p+8+(now[r.key]?1:0),l:r.n.length,x:{name:r.n,sym:r.s,code:'',exch:'in your portfolio',own:true}}); });
+  (SEC||[]).forEach(function(r){ var p=secScore(r,u,c,w); if(!p) return;
+    if(seen['NSE:'+r.s]||seen[secCode(r)]||seen['BOM:'+r.s]||(r.b&&seen['BOM:'+r.b])) return;
+    var o=!!(all['NSE:'+r.s]||all[secCode(r)]||all['BOM:'+r.s]);
+    out.push({p:p+(o?8:0)-(r.t==='B'?5:0),l:r.n.length,x:{name:r.n.toUpperCase(),sym:r.s,code:secCode(r),own:o,exch:o?'in your portfolio':r.t==='B'?'BSE':(/^S[MTZ]$/.test(r.t)?'NSE SME':'NSE')}}); });
+  return out.sort(function(a,b){ return b.p-a.p||a.l-b.l }).slice(0,8).map(function(z){ return z.x }); }
+var sugCtl=null, sugNone=false;
+function sugStop(){ clearTimeout(sugTimer); if(sugCtl){ sugCtl.stop&&sugCtl.stop(); sugCtl=null; } sugBusy=false; sugNone=false; }
+function stockInput(v){ fv.stock=v; fv.ticker=''; fv.code=''; fv.typed=false; var m=document.getElementById('match'); if(m) m.textContent='Type a few letters and pick the right company from the list.'; sugRun(); }
+function sugRun(){
+  sugStop(); var q=fv.stock.trim(); sugQ=q;
+  if(q.length<2){ SUG=[]; return paintSug(); }
+  SUG=secFind(q);
+  if(SUG.length&&SEC) return paintSug();          // answered on the phone
+  sugBusy=true; paintSug();
   sugTimer=setTimeout(function(){
-    sugQ=q; sugBusy=true; paintSug();
+    var ctl=sugCtl={};
     api({action:'search',q:q}, function(o){
-      if(sugQ!==q) return;
-      sugBusy=false; SUG=(o&&o.results)||[]; paintSug();
-    });
-  }, 450);
+      if(sugQ!==q||ctl.off) return;
+      sugCtl=null; sugBusy=false;
+      var have={}; SUG.forEach(function(x){ have[x.sym]=1 });
+      ((o&&o.results)||[]).forEach(function(x){ if(!have[x.sym]||x.exch==='BSE') { if(!have[x.sym]) SUG.push(x); have[x.sym]=1; } });
+      SUG=SUG.slice(0,10); sugNone=!SUG.length; paintSug();
+    },ctl);
+  }, 400);
 }
 function paintSug(){
   var el=document.getElementById('sug'); if(!el) return;
-  if(sugBusy){ el.innerHTML='<div class="hint">Looking up that name</div>'; return; }
-  if(!SUG.length){ el.innerHTML=''; return; }
-  el.innerHTML=SUG.map(function(x,i){
+  var h=SUG.map(function(x,i){
     return '<button class="sugr" onclick="pickSug('+i+')"><div class="mt">'+esc(x.name)+'</div>'+
-           '<div class="ms">'+esc(x.sym)+' \u00b7 '+esc(x.exch)+'</div></button>'; }).join('');
+           '<div class="ms">'+(x.sym?esc(x.sym)+' \u00b7 ':'')+'<span'+(x.own?' class="own"':'')+'>'+esc(x.exch)+'</span></div></button>'; }).join('');
+  if(sugBusy) h+='<div class="hint">Looking online too</div>';
+  if(!sugBusy&&(sugNone||fErr==='PICK')&&fv.stock.trim()) h+='<button class="sugr" onclick="useTyped()"><div class="mt">Use \u201c'+esc(fv.stock.trim())+'\u201d as typed</div><div class="ms">No live price. Shown at cost.</div></button>';
+  el.innerHTML=h;
 }
-function pickSug(i){ var x=SUG[i]; if(!x) return; fv.stock=x.name; fv.ticker=x.sym; fv.code=x.code; SUG=[]; sugQ=''; paintSheet(); }
+function pickSug(i){ var x=SUG[i]; if(!x) return; sugStop(); fv.stock=x.name; fv.ticker=x.sym; fv.code=x.code||''; fv.typed=!x.sym; SUG=[]; sugQ=''; fErr=''; paintSheet(); }
+function useTyped(){ sugStop(); fv.stock=fv.stock.trim(); fv.ticker=''; fv.code=''; fv.typed=true; SUG=[]; sugQ=''; fErr=''; paintSheet(); }
 function fback(){ fStep=1; fErr=''; paintSheet(); }
 function heldList(){ return (FORM&&FORM.holdings&&FORM.holdings[fv.account])||[] }
 function pickedHold(){ var l=heldList(); for(var i=0;i<l.length;i++) if(l[i].name===fv.stock) return l[i]; return null }
@@ -1029,6 +1123,12 @@ function fGo(){
   if(!(Number(fv.qty)>0)){ fErr='Enter a quantity greater than zero.'; return paintSheet(); }
   if(!(Number(fv.price)>=0)){ fErr='Enter a valid price.'; return paintSheet(); }
   if(!fv.date){ fErr='Choose a date.'; return paintSheet(); }
+  if(fv.date>today_()){ fErr='That date is in the future.'; return paintSheet(); }
+  if(fv.side==='Buy'&&!fv.ticker&&!fv.typed){
+    var u=fv.stock.trim().toUpperCase(), ex=secFind(u).filter(function(x){ return x.sym===u||x.name.toUpperCase()===u });
+    if(ex.length===1){ fv.stock=ex[0].name; fv.ticker=ex[0].sym; fv.code=ex[0].code||''; }
+    else { fErr='PICK'; SUG=secFind(u); paintSheet(true); paintSug(); return; }
+  }
   if(fv.side==='Sell'){
     var h=pickedHold();
     if(!h){ fErr='Choose a stock held in that account.'; return paintSheet(); }
@@ -1038,27 +1138,42 @@ function fGo(){
 }
 function fSave(force){
   if(fBusy) return;
-  fBusy=true; fErr=''; paintSheet();
-  var h=pickedHold();
-  api({action:'add',side:fv.side,account:fv.account,stock:fv.stock,
-       ticker:(fv.side==='Sell'&&h?(h.sym||''):(fv.ticker||'')),
-       code:(fv.side==='Sell'?'':(fv.code||'')),
-       qty:fv.qty,price:fv.price,date:fv.date,
-       purpose:(fv.side==='Sell'&&h?h.purpose:fv.purpose), force:force?'1':''},
+  fBusy=true; fErr=''; paintSheet(true);
+  // A sale is checked against holdings read just now, never against the copy kept on the phone.
+  if(fv.side==='Sell'&&!formFresh()) return formLoad(function(ok){
+    fBusy=false; if(!fOpen) return; var h=pickedHold();
+    if(!ok) fErr='Could not check the holdings. Check your connection and try again.';
+    else if(!h) fErr='That stock is no longer held in this account.';
+    else if(Number(fv.qty)>h.units+0.0001) fErr='You hold only '+un(h.units)+'. Reduce the quantity.';
+    if(fErr) return paintSheet(true);
+    fSend(force);
+  });
+  fBusy=false; fSend(force);
+}
+function fSend(force){
+  if(fBusy) return;
+  fBusy=true; paintSheet(true);
+  var h=pickedHold(), v=fv;
+  api({action:'add',side:v.side,account:v.account,stock:v.stock,
+       ticker:(v.side==='Sell'&&h?(h.sym||''):(v.ticker||'')),
+       code:(v.side==='Sell'?'':(v.code||'')), manual:(v.side==='Buy'&&v.typed)?'1':'',
+       qty:v.qty,price:v.price,date:v.date,
+       purpose:(v.side==='Sell'&&h?h.purpose:v.purpose), force:force?'1':''},
     function(o){
-      fBusy=false;
-      if(o&&o.ok){ fOk='Saved. '+fv.side+' '+un(Number(fv.qty))+' recorded in '+fv.account+'.';
-        fStep=3; FORM=null; paintSheet(); load(); }
-      else { fErr=(o&&o.error)||'Could not save.'; fDup=!!(o&&o.duplicate); fStep=2; paintSheet(); }
+      fBusy=false; formAt=0;
+      if(o&&o.ok){ if(fv===v){ fOk='Saved. '+v.side+' '+un(Number(v.qty))+' recorded in '+v.account+'.'; fStep=3; } formLoad(); paintSheet(true); load(); }
+      else { if(fv===v){ fErr=(o&&o.error)||'Could not save.'; fDup=!!(o&&o.duplicate); fStep=2; } if(o&&o.unsure){ if(fv===v) fStep=1; formLoad(); load(); } paintSheet(true); }
     });
 }
+function mine(r){ return String(r.by||'').trim().toLowerCase()===String((D&&D.viewer)||'').trim().toLowerCase() }
 function fDelete(id){
   if(fBusy) return;
+  if(fSureId!==id){ fSureId=id; paintSheet(); setTimeout(function(){ if(fSureId===id&&!fBusy){ fSureId=''; if(fOpen&&fStep!==2) formTouch(); } },5000); return; }
   fBusy=true; paintSheet();
   api({action:'del',id:id}, function(o){
-    fBusy=false;
-    if(o&&o.ok){ fOk='Entry removed.'; fErr=''; load(); } else { fErr=(o&&o.error)||'Could not remove it.'; }
-    paintSheet();
+    fBusy=false; fSureId=''; formAt=0;
+    if(o&&o.ok){ fOk='Entry removed.'; fErr=''; } else { fOk=''; fErr=(o&&o.error)||'Could not remove it.'; }
+    toast(fErr||fOk); formLoad(); load(); paintSheet();
   });
 }
 function row2(k,v){ return '<div class="ml"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div></div>' }
@@ -1069,12 +1184,15 @@ function manualList(){
   rows.slice(0,25).forEach(function(r){
     h+='<div class="mrow"><div style="min-width:0"><div class="mt">'+esc(r.sym||r.name)+' \u00b7 '+esc(r.type)+' '+un(r.units)+'</div>'+
        '<div class="ms">'+dt(r.date)+' \u00b7 '+esc(r.account)+' \u00b7 '+px(r.price)+' \u00b7 by '+esc(r.by||'?')+'</div></div>'+
-       '<button class="x" onclick="fDelete(&quot;'+esc(r.id)+'&quot;)">Remove</button></div>';
+       (mine(r)?'<button class="x"'+(fBusy?' disabled':'')+' onclick="fDelete(&quot;'+esc(r.id)+'&quot;)">'+(fSureId===r.id?(fBusy?'Removing':'Tap again to remove'):'Remove')+'</button>':'')+'</div>';
   });
   return h;
 }
-function paintSheet(){
-  var el=document.getElementById('sheet');
+function paintSheet(top){
+  var el=document.getElementById('sheet'), was=el.firstElementChild?el.firstElementChild.scrollTop:0;
+  paintSheet_(el); if(el.firstElementChild) el.firstElementChild.scrollTop=top?0:was;
+}
+function paintSheet_(el){
   if(!fOpen){ el.innerHTML=''; return; }
   var h='<div class="sheet"><div class="hd2"><h3>Add a transaction</h3><button class="cls" onclick="closeAdd()">Close</button></div>';
   if(!FORM){ h+='<div class="center">Loading your accounts</div></div>'; el.innerHTML=h; return; }
@@ -1117,14 +1235,13 @@ function paintSheet(){
     h+='</div>';
   } else {
     h+='<div class="fld"><label>Stock</label>'+
-       '<input value="'+esc(fv.stock)+'" oninput="stockInput(this.value)" placeholder="Company name or ticker">'+
-       (fv.ticker?'<div class="hint">Matched to '+esc(fv.ticker)+(fv.code?' \u00b7 '+esc(fv.code):'')+'</div>'
-                 :'<div class="hint">Type a few letters and pick the right company from the list.</div>')+
+       '<input type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="'+esc(fv.stock)+'" oninput="stockInput(this.value)" placeholder="Company name or ticker">'+
+       '<div class="hint" id="match">'+(fv.ticker?'Matched to '+esc(fv.ticker)+(fv.code?' \u00b7 '+esc(fv.code):''):fv.typed?'Used as typed. No live price, shown at cost.':'Type a few letters and pick the right company from the list.')+'</div>'+
        '<div class="sugwrap" id="sug"></div></div>';
   }
-  h+='<div class="fld"><label>Quantity</label><input type="number" inputmode="decimal" min="0" step="any" value="'+esc(fv.qty)+'" oninput="fv.qty=this.value;liveAmt()"></div>'+
-     '<div class="fld"><label>Price per share</label><input type="number" inputmode="decimal" min="0" step="any" value="'+esc(fv.price)+'" oninput="fv.price=this.value;liveAmt()"></div>'+
-     '<div class="fld"><label>Date</label><input type="date" value="'+esc(fv.date)+'" oninput="fv.date=this.value"></div>';
+  h+='<div class="fld2"><div class="fld"><label>Quantity</label><input type="number" inputmode="decimal" min="0" step="any" value="'+esc(fv.qty)+'" oninput="fv.qty=this.value;liveAmt()"></div>'+
+     '<div class="fld"><label>Price per share</label><input type="number" inputmode="decimal" min="0" step="any" value="'+esc(fv.price)+'" oninput="fv.price=this.value;liveAmt()"></div></div>'+
+     '<div class="fld"><label>Date</label><div class="datebox"><input type="date" max="'+today_()+'" value="'+esc(fv.date)+'" oninput="fv.date=this.value"></div></div>';
   if(fv.side==='Buy'){
     h+='<div class="fld"><label>Purpose</label><select onchange="fv.purpose=this.value">'+
        FORM.purposes.map(function(x){ return '<option'+(fv.purpose===x?' selected':'')+'>'+esc(x)+'</option>' }).join('')+
@@ -1135,12 +1252,12 @@ function paintSheet(){
        '<div class="hint">A sale inherits the purpose of the earliest open buy.</div></div>';
   }
   h+='<div class="amt2"><span>Amount</span><b id="amtv">'+inr(fAmount())+'</b></div>';
-  if(fErr) h+='<div class="err">'+esc(fErr)+'</div>';
+  if(fErr) h+='<div class="err">'+esc(fErr==='PICK'?'Pick the company from the list under Stock, or use the name as typed.':fErr)+'</div>';
   if(fOk) h+='<div class="okmsg">'+esc(fOk)+'</div>';
   h+='<div class="btnrow"><button class="btn ghost" onclick="closeAdd()">Cancel</button>'+
      '<button class="btn primary" onclick="fGo()">Review</button></div>';
   h+=manualList()+'</div>';
-  el.innerHTML=h;
+  el.innerHTML=h; if(SUG.length||sugBusy||fErr==='PICK') paintSug();
 }
 
 
@@ -1150,6 +1267,7 @@ ICON.ipo='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-line
 ICON.alerts='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
 var _doneIpo=done; done=function(){ ipoStale=true; _doneIpo(); if(master()&&!D.demo&&!ipoBusy&&Date.now()-ipoAt>45000) setTimeout(function(){ if(!ipoBusy&&tab!=='ipo'){ ipoStale=false; ipoLoad(); } },1200);
   if(master()&&!D.demo&&!BP) setTimeout(function(){ if(!bpBusy&&!BP) brokerLoad(true) },7000);
+  if(master()&&!D.demo&&!formAt) setTimeout(function(){ if(!formAt&&!formBusy&&!document.hidden) formLoad(); },2500);
   if(!D.demo&&!ALR&&!alrBusy) setTimeout(function(){ if(!alrBusy&&!ALR&&tab!=='alerts'){ alrStale=false; alertsLoad(); } },4000); };
 var IPOSORT=[['value','Value now, high to low'],['profit','Profit, high to low'],['pct','Profit %, high to low'],['loss','Profit, low to high'],['name','Name, A to Z']];
 function ipoLoad(){
